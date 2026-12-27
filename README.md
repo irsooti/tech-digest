@@ -36,7 +36,7 @@ Per [Nome](https://link-al-post) le cose stanno così. [Altro Nome](https://link
 
 ## L'indice
 
-`index.md` elenca i giorni dal più recente, con i titoli delle discussioni (senza «In breve»). Va rigenerato insieme agli estratti.
+`index.md` elenca i giorni dal più recente, con i titoli delle discussioni (senza «In breve»). Non si scrive a mano: `node check.mjs` valida gli estratti e lo rigenera, `node check.mjs --check` controlla soltanto (lo fa anche ogni PR).
 
 ```md
 ## 2026-01-31
