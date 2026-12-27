@@ -24,19 +24,29 @@ lang: it
 
 Per [Nome](https://link-al-post) le cose stanno così. [Altro Nome](https://link-al-post) risponde che…
 
-## In breve
+**Fact check**
+Che cosa risulta dalla [fonte](https://link-alla-fonte).
+
+**Interessi in gioco**
+Il legame tra chi scrive e il prodotto.
+
+**Toni**
+Che cosa è stato scritto sopra le righe.
+
+## Bit
 
 - [Nome](https://link-al-post) pubblica una novità.
 ```
 
-- Ogni `##` è una discussione. `## In breve` (`## In brief` in inglese) è facoltativa e va per ultima.
+- Ogni `##` è una discussione. `## Bit` (`## Bits` in inglese) raccoglie le novità singole: è facoltativa e va per ultima.
+- Le note chiudono la discussione, ognuna in un paragrafo suo che comincia con l'etichetta in grassetto, senza punto: `**Fact check**`, `**Interessi in gioco**`, `**Toni**` (in inglese `**Fact check**`, `**Interests at stake**`, `**Tone**`). Il sito le riconosce dal testo esatto.
 - Ogni affermazione rimanda al post da cui viene. Se nelle risposte lette manca una posizione contraria, il testo lo dice.
 - Niente HTML: il sito non lo interpreta. Link solo `http` o `https`.
 - Mai post di account protetti: qui tutto è pubblico, cronologia e pull request comprese.
 
 ## L'indice
 
-`index.md` elenca i giorni dal più recente, con i titoli delle discussioni (senza «In breve»). Non si scrive a mano: `node check.mjs` valida gli estratti e lo rigenera, `node check.mjs --check` controlla soltanto (lo fa anche ogni PR).
+`index.md` elenca i giorni dal più recente, con i titoli delle discussioni (senza «Bit»). Non si scrive a mano: `node check.mjs` valida gli estratti e lo rigenera, `node check.mjs --check` controlla soltanto (lo fa anche ogni PR).
 
 ```md
 ## 2026-01-31

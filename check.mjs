@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = import.meta.dirname
-const BRIEF = { it: 'In breve', en: 'In brief' }
+const BRIEF = { it: 'Bit', en: 'Bits' }
 const errors = []
 
 const days = (lang) =>
