@@ -14,10 +14,13 @@ GitHub Pages li serve come Markdown grezzo; li legge [danieleirsuti.dev](https:/
 Un file per giorno e per lingua, con la stessa data nel nome e nel front matter.
 Un giorno esiste solo se c'è in entrambe le lingue.
 
+`reviewed` dice se un estratto è stato revisionato: un estratto esce con `false`, e diventa `true` solo dopo una rilettura umana. Il valore è lo stesso nelle due lingue. Il sito, accanto all'estratto, avvisa che può contenere imprecisioni, oppure dice che è stato revisionato.
+
 ```md
 ---
 date: 2026-01-31
 lang: it
+reviewed: false
 ---
 
 ## Titolo della discussione

@@ -29,13 +29,16 @@ function read(lang, date) {
   }
 
   const source = readFileSync(join(ROOT, file), 'utf8')
-  const head = `---\ndate: ${date}\nlang: ${lang}\n---\n`
-  if (!source.startsWith(head)) {
+  const head = source.match(/^---\ndate: (.+)\nlang: (.+)\nreviewed: (.+)\n---\n/)
+  if (!head || head[1] !== date || head[2] !== lang) {
     fail('front matter assente o diverso da nome e cartella')
     return null
   }
+  if (head[3] !== 'true' && head[3] !== 'false') {
+    fail('reviewed deve essere true o false')
+  }
 
-  const [before, ...parts] = source.slice(head.length).split(/^## /m)
+  const [before, ...parts] = source.slice(head[0].length).split(/^## /m)
   if (before.trim()) fail('testo prima del primo ##')
   const sections = parts.map((part) => {
     const end = part.indexOf('\n')
@@ -59,7 +62,11 @@ function read(lang, date) {
     fail('contiene HTML')
   }
 
-  return { titles: discussions.map(({ title }) => title), links: links(source) }
+  return {
+    titles: discussions.map(({ title }) => title),
+    links: links(source),
+    reviewed: head[3],
+  }
 }
 
 const dates = [...new Set([...days('it'), ...days('en')])].sort().reverse()
@@ -75,6 +82,9 @@ for (const date of dates) {
   }
   if (it.links.toSorted().join() !== en.links.toSorted().join()) {
     errors.push(`${date}: i link non coincidono fra le lingue`)
+  }
+  if (it.reviewed !== en.reviewed) {
+    errors.push(`${date}: reviewed diverso fra le lingue`)
   }
   for (const [lang, { titles }] of Object.entries({ it, en })) {
     index[lang] += `\n## ${date}\n\n${titles.map((t) => `- ${t}\n`).join('')}`
