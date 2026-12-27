@@ -4,5 +4,6 @@ lang: it
 
 ## 2026-12-27
 
-- Estratto di prova: come si presenta una discussione
-- Estratto di prova: una discussione senza contraddittorio
+- Chi ha scelto di stare fuori dall'AI dovrebbe rientrare nella discussione?
+- Che cosa resta dell'imparare, se l'AI dà le risposte
+- Criticare le funzioni AI senza essere etichettati

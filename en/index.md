@@ -4,5 +4,6 @@ lang: en
 
 ## 2026-12-27
 
-- Sample digest: what a discussion looks like
-- Sample digest: a discussion with no opposing view
+- Should people who opted out of AI rejoin the conversation?
+- What is left of learning if AI gives the answers
+- Criticizing AI features without being labelled
