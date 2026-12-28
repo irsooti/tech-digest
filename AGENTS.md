@@ -8,6 +8,7 @@ The digest format is in the [README](README.md). After any change to a digest, r
 - Report only what the discussion needs about a person: name, link to the post, what they wrote and, if relevant, their job. The job must come from a public source.
 - Leave out, even when a public post says it: health, sex life and sexual orientation, religion, political opinions, ethnic origin, trade union membership, crimes and criminal allegations, private addresses and contacts, family, data about minors. If the discussion doesn't stand without that detail, skip the discussion.
 - "Toni" / "Tone" describes the text, not the person. "Interessi in gioco" / "Interests at stake" reports documented ties, not suspicions.
+- Changed positions: start from the topic, not from the person. Search the digests already published in this repo for the same topic. If someone quoted today took a clearly different position there, you may say so when it helps the discussion, with the date and links to both posts: "A ottobre [Nome](link) sosteneva il contrario: [post](link)." Reread both posts first, and describe the change without judging it: people change their minds, and an earlier digest may have been wrong. If you can't open one of them, leave it out. Don't search for a person's older posts elsewhere, and don't keep notes or files about people.
 - If the sources, the data collected or the AI used change, the privacy notice becomes false: tell Daniele and update it in the `brutal-irsooti` repo.
 
 ## When someone asks to be removed or corrected
