@@ -2,6 +2,15 @@
 lang: en
 ---
 
+## 2026-12-28
+
+- Claude Desktop and the hidden device check
+- Mass-produced pull requests: maintainers are closing the doors
+- A web framework without JavaScript, written in Blood
+- What Blood is missing, according to people trying it
+- Does counting pull requests say anything about velocity?
+- Hacker News still runs on a single machine
+
 ## 2026-12-27
 
 - Should people who opted out of AI rejoin the conversation?
