@@ -1,21 +1,21 @@
-Il formato degli estratti è nel [README](README.md). Dopo ogni modifica a un estratto esegui `node check.mjs`.
+The digest format is in the [README](README.md). After any change to a digest, run `node check.mjs`.
 
-**Privacy (GDPR):** gli estratti parlano di persone reali che non l'hanno chiesto, e qui tutto è pubblico: file, commit, pull request e cronologia. L'informativa è su [danieleirsuti.dev/privacy](https://danieleirsuti.dev/privacy#digest).
+**Privacy (GDPR):** digests talk about real people who didn't ask for it, and everything here is public: files, commits, pull requests and history. The privacy notice is at [danieleirsuti.dev/en/privacy](https://danieleirsuti.dev/en/privacy#digest).
 
-## Quando scrivi un estratto
+## When you write a digest
 
-- Di una persona riporta solo ciò che serve alla discussione: nome, link al post, che cosa ha scritto e, se c'entra, il suo lavoro. Il lavoro deve risultare da una fonte pubblica.
-- Lascia fuori, anche se è scritto in un post pubblico: salute, vita e orientamento sessuale, religione, opinioni politiche, origine etnica, appartenenza sindacale, reati e accuse penali, indirizzi e contatti privati, famiglia, dati di minorenni. Se senza quel dettaglio la discussione non sta in piedi, salta la discussione.
-- «Toni» descrive il testo, non la persona. «Interessi in gioco» riporta legami documentati, non sospetti.
-- Se cambiano le fonti, i dati raccolti o l'AI usata, l'informativa diventa falsa: avvisa Daniele e aggiornala nella repo `brutal-irsooti`.
+- Report only what the discussion needs about a person: name, link to the post, what they wrote and, if relevant, their job. The job must come from a public source.
+- Leave out, even when a public post says it: health, sex life and sexual orientation, religion, political opinions, ethnic origin, trade union membership, crimes and criminal allegations, private addresses and contacts, family, data about minors. If the discussion doesn't stand without that detail, skip the discussion.
+- "Toni" / "Tone" describes the text, not the person. "Interessi in gioco" / "Interests at stake" reports documented ties, not suspicions.
+- If the sources, the data collected or the AI used change, the privacy notice becomes false: tell Daniele and update it in the `brutal-irsooti` repo.
 
-## Quando qualcuno chiede di essere tolto o corretto
+## When someone asks to be removed or corrected
 
-1. Cerca nome, handle e link in tutti gli estratti, `it/` ed `en/`.
-2. Togli o correggi in entrambe le lingue, comprese le frasi di altri che lasciano capire di chi si parla. Se una discussione non regge più, toglila intera.
-3. Esegui `node check.mjs`, che rigenera gli indici.
-4. Non scrivere chi ha fatto la richiesta, né perché, in commit, pull request, branch o file: resterebbe pubblico. Basta «Correzione dell'estratto del AAAA-MM-GG».
-5. Ricorda a Daniele che le versioni precedenti restano nella cronologia. Riscriverla è una sua decisione: non farlo da solo.
-6. Chi è stato tolto non deve tornare negli estratti successivi. L'elenco di queste persone non può stare qui: chiedi a Daniele dove lo tiene.
+1. Search for their name, handle and links in every digest, in both `it/` and `en/`.
+2. Remove or correct them in both languages, including other people's sentences that reveal who is meant. If a discussion no longer stands, remove it entirely.
+3. Run `node check.mjs`, which regenerates the indexes.
+4. Never write who made the request, or why, in commits, pull requests, branches or files: it would stay public. "Correzione dell'estratto del YYYY-MM-DD" is enough.
+5. Remind Daniele that earlier versions stay in the history. Rewriting it is up to Daniele: don't do it on your own.
+6. Whoever was removed must not come back in later digests. The list of these people can't live here: ask Daniele where it is kept.
 
-La risposta va data entro un mese. Se non è chiaro se accogliere una richiesta, o se un contenuto si può pubblicare, chiedi a Daniele invece di decidere.
+A reply is due within one month. If it isn't clear whether to accept a request, or whether something can be published, ask Daniele instead of deciding.
