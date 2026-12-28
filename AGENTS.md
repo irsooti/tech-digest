@@ -4,7 +4,7 @@ The digest format is in the [README](README.md). After any change to a digest, r
 
 ## When you write a digest
 
-- First read who must not appear: `git submodule update --init --remote private`, then `private/non-compaiono.txt`, one profile per line. Don't quote, link or mention them, even through other people's words. If you can't read the list, stop and tell Daniele: don't publish without it.
+- First read who must not appear, one profile per line: `git fetch https://github.com/irsooti/tech-digest-private.git main && git show FETCH_HEAD:non-compaiono.txt`. Don't initialize the `private` submodule for this: git refuses to remove a temporary worktree that contains one. Don't quote, link or mention them, even through other people's words. If you can't read the list, stop and tell Daniele: don't publish without it.
 - Report only what the discussion needs about a person: name, link to the post, what they wrote and, if relevant, their job. The job must come from a public source.
 - Leave out, even when a public post says it: health, sex life and sexual orientation, religion, political opinions, ethnic origin, trade union membership, crimes and criminal allegations, private addresses and contacts, family, data about minors. If the discussion doesn't stand without that detail, skip the discussion.
 - "Toni" / "Tone" describes the text, not the person. "Interessi in gioco" / "Interests at stake" reports documented ties, not suspicions.
