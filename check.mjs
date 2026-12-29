@@ -7,7 +7,10 @@ import { join } from 'node:path'
 
 const ROOT = import.meta.dirname
 const BRIEF = { it: 'Bit', en: 'Bits' }
+const EDITORIAL = { it: 'Editoriale', en: 'Editorial' }
 const NOTE = /^\*\*(Fact check|Interessi in gioco|Interests at stake|Toni|Tone)\*\*\n/
+const NOTE_LABEL =
+  /^\*\*(Fact check|Interessi in gioco|Interests at stake|Toni|Tone)\*\*/
 const errors = []
 
 const days = (lang) =>
@@ -18,11 +21,60 @@ const days = (lang) =>
 const links = (text) =>
   [...text.matchAll(/\]\(([^)\s]+)\)/g)].map(([, href]) => href)
 
+// I link di un testo, senza i file delle immagini.
+const hrefsOf = (text) =>
+  links(text.replace(/^!\[[^\]\n]+\]\([^)\n]*\)/gm, ''))
+
+const sameLinks = (a, b) => a.toSorted().join() === b.toSorted().join()
+
 // Un'immagine è un paragrafo: la descrizione, il file e, sotto, la didascalia.
 const IMAGE =
   /^!\[[^\]\n]+\]\(\.\.\/img\/((\d{4}-\d{2}-\d{2})-[0-9a-f]{8}-\d+x\d+\.webp)\)(\n[^\n]+)?$/
 const MAX = { width: 1600, height: 2400, bytes: 1024 * 1024 }
 const used = new Set()
+
+// Con il nome dell'altra lingua, o le maiuscole sbagliate, resta un editoriale:
+// così è un errore e non diventa una discussione.
+const isEditorial = ({ title }) => /^editoriale?$/i.test(title)
+
+const withoutImages = (body) =>
+  body
+    .split(/\n{2,}/)
+    .filter((paragraph) => !IMAGE.test(paragraph))
+    .join('\n\n')
+
+// In Markdown separa i paragrafi anche una riga di soli spazi o tab, con
+// qualunque fine riga: senza contarle, una nota passerebbe inosservata.
+const hasNote = (body) =>
+  body
+    .replace(/\r\n?/g, '\n')
+    .split(/\n(?:[ \t]*\n)+/)
+    .some((paragraph) => NOTE_LABEL.test(paragraph))
+
+// L'editoriale di Daniele, o null se non c'è.
+function readEditorial(sections, { lang, date, reviewed, fail }) {
+  const found = sections.filter(isEditorial)
+  if (!found.length) return null
+
+  const name = EDITORIAL[lang]
+  if (found.length > 1) fail(`«${name}» compare più di una volta`)
+  else if (found[0] !== sections[0]) {
+    fail(`«${name}» deve essere la prima sezione`)
+  }
+  if (reviewed !== 'true') fail(`«${name}» richiede reviewed: true`)
+
+  const pictures = []
+  for (const { title, body } of found) {
+    if (title !== name) fail(`«${title}» va scritto «${name}»`)
+    if (!withoutImages(body).trim()) fail(`«${name}» è senza testo`)
+    if (hasNote(body)) fail(`niente note in «${name}»`)
+    pictures.push(...images(body, date, false, fail))
+  }
+  return {
+    links: hrefsOf(found.map(({ body }) => body).join('\n\n')),
+    pictures: pictures.join(),
+  }
+}
 
 // Le immagini di una sezione, in ordine.
 function images(body, date, brief, fail) {
@@ -113,24 +165,30 @@ function read(lang, date) {
     const end = part.indexOf('\n')
     return { title: part.slice(0, end).trim(), body: part.slice(end).trim() }
   })
-  const discussions = sections.filter(({ title }) => title !== BRIEF[lang])
+  const editorial = readEditorial(sections, {
+    lang,
+    date,
+    reviewed: head[3],
+    fail,
+  })
+  const others = sections.filter((section) => !isEditorial(section))
+  const discussions = others.filter(({ title }) => title !== BRIEF[lang])
 
   if (!discussions.length) fail('nessuna discussione')
   if (sections.slice(0, -1).some(({ title }) => title === BRIEF[lang])) {
     fail(`«${BRIEF[lang]}» deve essere l'ultima sezione`)
   }
   const pictures = []
-  for (const { title, body } of sections) {
+  for (const { title, body } of others) {
     if (!title || !body) fail('sezione senza titolo o senza testo')
     if (links(title).length) fail(`link nel titolo «${title}»`)
     pictures.push(images(body, date, title === BRIEF[lang], fail).join())
     // Il link alla fonte di un'immagine non è un link a un post.
-    const text = body.split(/\n{2,}/).filter((p) => !IMAGE.test(p))
-    if (!links(text.join('\n')).length) {
+    if (!links(withoutImages(body)).length) {
       fail(`nessun link a un post in «${title}»`)
     }
   }
-  const hrefs = links(source.replace(/^!\[[^\]\n]+\]\([^)\n]*\)/gm, ''))
+  const hrefs = hrefsOf(source)
   for (const href of hrefs) {
     if (!/^https?:\/\//.test(href)) fail(`link non ammesso: ${href}`)
   }
@@ -142,6 +200,7 @@ function read(lang, date) {
     titles: discussions.map(({ title }) => title),
     links: hrefs,
     pictures: pictures.join('|'),
+    editorial,
     reviewed: head[3],
   }
 }
@@ -157,11 +216,23 @@ for (const date of dates) {
   if (it.titles.length !== en.titles.length) {
     errors.push(`${date}: numero di discussioni diverso fra le lingue`)
   }
-  if (it.links.toSorted().join() !== en.links.toSorted().join()) {
+  if (!sameLinks(it.links, en.links)) {
     errors.push(`${date}: i link non coincidono fra le lingue`)
   }
   if (it.pictures !== en.pictures) {
     errors.push(`${date}: le immagini non coincidono fra le lingue`)
+  }
+  if (!it.editorial !== !en.editorial) {
+    errors.push(`${date}: editoriale in una sola lingua`)
+  } else if (it.editorial) {
+    if (!sameLinks(it.editorial.links, en.editorial.links)) {
+      errors.push(`${date}: i link dell'editoriale non coincidono fra le lingue`)
+    }
+    if (it.editorial.pictures !== en.editorial.pictures) {
+      errors.push(
+        `${date}: le immagini dell'editoriale non coincidono fra le lingue`,
+      )
+    }
   }
   if (it.reviewed !== en.reviewed) {
     errors.push(`${date}: reviewed diverso fra le lingue`)
