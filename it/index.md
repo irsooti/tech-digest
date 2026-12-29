@@ -2,6 +2,16 @@
 lang: it
 ---
 
+## 2026-12-29
+
+- Anthropic si scusa per il controllo in Claude Desktop
+- React Native è già superato?
+- Nel 2027 ogni app avrà una riga di comando?
+- T3 Code, Mistral e i limiti di un protocollo comune
+- Usare l'abbonamento a ChatGPT per i propri strumenti
+- La revisione di Apple e le app che lasciano scegliere l'AI
+- Pubblicare più in fretta di quanto si pianifica
+
 ## 2026-12-28
 
 - Claude Desktop e il controllo nascosto del dispositivo

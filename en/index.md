@@ -2,6 +2,16 @@
 lang: en
 ---
 
+## 2026-12-29
+
+- Anthropic apologizes for the check in Claude Desktop
+- Is React Native already obsolete?
+- Will every app have a command line in 2027?
+- T3 Code, Mistral and the limits of a common protocol
+- Using a ChatGPT subscription for your own tools
+- Apple's review and apps that let users choose the AI
+- Shipping faster than you plan
+
 ## 2026-12-28
 
 - Claude Desktop and the hidden device check
