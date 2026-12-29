@@ -19,7 +19,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -R it en README.md _site/
+      - run: |
+          mkdir _site
+          cp -R it en README.md _site/
+          if [ -d img ]; then cp -R img _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

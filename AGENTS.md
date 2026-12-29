@@ -9,12 +9,13 @@ The digest format is in the [README](README.md). After any change to a digest, r
 - Leave out, even when a public post says it: health, sex life and sexual orientation, religion, political opinions, ethnic origin, trade union membership, crimes and criminal allegations, private addresses and contacts, family, data about minors. If the discussion doesn't stand without that detail, skip the discussion.
 - "Toni" / "Tone" describes the text, not the person. "Interessi in gioco" / "Interests at stake" reports documented ties, not suspicions.
 - Changed positions: start from the topic, not from the person. Search the digests already published in this repo for the same topic. If someone quoted today took a clearly different position there, you may say so when it helps the discussion, with the date and links to both posts: "A ottobre [Nome](link) sosteneva il contrario: [post](link)." Reread both posts first, and describe the change without judging it: people change their minds, and an earlier digest may have been wrong. If you can't open one of them, leave it out. Don't search for a person's older posts elsewhere, and don't keep notes or files about people.
+- Don't add images on your own: Daniele chooses them. When asked to add one, follow the README and look at it first: no screenshots of posts, and nobody from the exclusion list visible in it.
 - If the sources, the data collected or the AI used change, the privacy notice becomes false: tell Daniele and update it in the `brutal-irsooti` repo.
 
 ## When someone asks to be removed or corrected
 
 1. Search for their name, handle and links in every digest, in both `it/` and `en/`.
-2. Remove or correct them in both languages, including other people's sentences that reveal who is meant. If a discussion no longer stands, remove it entirely.
+2. Remove or correct them in both languages, including other people's sentences that reveal who is meant. Open the images in `img/` too: a search doesn't find a name or a face in them. Delete the file, not just the paragraph. If a discussion no longer stands, remove it entirely.
 3. Run `node check.mjs`, which regenerates the indexes.
 4. Never write who made the request, or why, in commits, pull requests, branches or files: it would stay public. "Correzione dell'estratto del YYYY-MM-DD" is enough.
 5. Remind Daniele that earlier versions stay in the history. Rewriting it is up to Daniele: don't do it on your own.
