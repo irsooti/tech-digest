@@ -72,8 +72,6 @@ Un estratto può aprirsi con un breve editoriale di Daniele:
 Il commento di Daniele, anche con un [link](https://example.com).
 ```
 
-**Per ora non va usato in nessun estratto:** prima devono gestirlo sia il sito sia redazione. Fino ad allora comparirebbe come una discussione qualsiasi, senza firma.
-
 - Lo scrive e lo firma Daniele, mai un'AI. Un'AI può preparare la versione inglese, che Daniele rilegge prima di pubblicare. La firma è la stessa nelle due lingue e la mette il sito: nel file non c'è.
 - È facoltativo, uno solo, sempre la prima sezione. Il titolo è esattamente `## Editoriale` (`## Editorial` in inglese): con maiuscole diverse, o con il nome dell'altra lingua, è un errore.
 - Deve esserci in entrambe le lingue e solo con `reviewed: true`.
