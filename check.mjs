@@ -1,11 +1,13 @@
 // Valida gli estratti e rigenera it/index.md ed en/index.md.
 // node check.mjs            scrive gli indici
 // node check.mjs --check    controlla soltanto
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = import.meta.dirname
 const BRIEF = { it: 'Bit', en: 'Bits' }
+const NOTE = /^\*\*(Fact check|Interessi in gioco|Interests at stake|Toni|Tone)\*\*\n/
 const errors = []
 
 const days = (lang) =>
@@ -15,6 +17,73 @@ const days = (lang) =>
 
 const links = (text) =>
   [...text.matchAll(/\]\(([^)\s]+)\)/g)].map(([, href]) => href)
+
+// Un'immagine è un paragrafo: la descrizione, il file e, sotto, la didascalia.
+const IMAGE =
+  /^!\[[^\]\n]+\]\(\.\.\/img\/((\d{4}-\d{2}-\d{2})-[0-9a-f]{8}-\d+x\d+\.webp)\)(\n[^\n]+)?$/
+const MAX = { width: 1600, height: 2400, bytes: 1024 * 1024 }
+const used = new Set()
+
+// Le immagini di una sezione, in ordine.
+function images(body, date, brief, fail) {
+  const found = []
+  let notes = false
+  for (const paragraph of body.split(/\n{2,}/)) {
+    notes ||= NOTE.test(paragraph)
+    const [, name, day] = IMAGE.exec(paragraph) ?? []
+    if (!name) {
+      if (paragraph.replace(/`[^`]*`/g, '').includes('![')) {
+        fail(`immagine scritta male: «${paragraph.slice(0, 60)}»`)
+      }
+      continue
+    }
+    if (brief) fail(`«${name}»: niente immagini fra i Bit`)
+    if (notes) fail(`«${name}»: le immagini vanno prima delle note`)
+    if (day !== date) fail(`«${name}»: la data non è quella dell'estratto`)
+    found.push(name)
+    used.add(name)
+  }
+  return found
+}
+
+// Il nome dice impronta e misure: chi legge non deve aprire il file.
+function checkImage(name) {
+  const fail = (message) => errors.push(`img/${name}: ${message}`)
+  const file = join(ROOT, 'img', name)
+  if (!existsSync(file)) return fail('manca')
+
+  const data = readFileSync(file)
+  const kind = data.toString('latin1', 12, 16)
+  if (
+    data.toString('latin1', 0, 4) !== 'RIFF' ||
+    data.toString('latin1', 8, 12) !== 'WEBP' ||
+    !['VP8 ', 'VP8L', 'VP8X'].includes(kind)
+  ) {
+    return fail('non è un file WebP')
+  }
+  let size
+  if (kind === 'VP8X') {
+    size = [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]
+    // EXIF e XMP possono contenere posizione, autore e dispositivo.
+    if (data[20] & 0b1100) fail('contiene metadati EXIF o XMP')
+    if (data[20] & 0b10) fail('è animata')
+  } else if (kind === 'VP8L') {
+    const bits = data.readUInt32LE(21)
+    size = [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1]
+  } else {
+    size = [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff]
+  }
+
+  const [, hash, sizes] = /-([0-9a-f]{8})-(\d+x\d+)\.webp$/.exec(name)
+  if (sizes !== size.join('x')) fail(`misura ${size.join('x')}`)
+  if (!createHash('sha256').update(data).digest('hex').startsWith(hash)) {
+    fail("l'impronta nel nome non è quella del file")
+  }
+  if (size[0] > MAX.width || size[1] > MAX.height) {
+    fail(`supera ${MAX.width}x${MAX.height}`)
+  }
+  if (data.length > MAX.bytes) fail('supera 1 MB')
+}
 
 function read(lang, date) {
   const file = `${lang}/${date}.md`
@@ -50,12 +119,19 @@ function read(lang, date) {
   if (sections.slice(0, -1).some(({ title }) => title === BRIEF[lang])) {
     fail(`«${BRIEF[lang]}» deve essere l'ultima sezione`)
   }
+  const pictures = []
   for (const { title, body } of sections) {
     if (!title || !body) fail('sezione senza titolo o senza testo')
     if (links(title).length) fail(`link nel titolo «${title}»`)
-    if (!links(body).length) fail(`nessun link a un post in «${title}»`)
+    pictures.push(images(body, date, title === BRIEF[lang], fail).join())
+    // Il link alla fonte di un'immagine non è un link a un post.
+    const text = body.split(/\n{2,}/).filter((p) => !IMAGE.test(p))
+    if (!links(text.join('\n')).length) {
+      fail(`nessun link a un post in «${title}»`)
+    }
   }
-  for (const href of links(source)) {
+  const hrefs = links(source.replace(/^!\[[^\]\n]+\]\([^)\n]*\)/gm, ''))
+  for (const href of hrefs) {
     if (!/^https?:\/\//.test(href)) fail(`link non ammesso: ${href}`)
   }
   if (/<\/?[a-z!][^>]*>/i.test(source.replace(/`[^`]*`/g, ''))) {
@@ -64,7 +140,8 @@ function read(lang, date) {
 
   return {
     titles: discussions.map(({ title }) => title),
-    links: links(source),
+    links: hrefs,
+    pictures: pictures.join('|'),
     reviewed: head[3],
   }
 }
@@ -83,11 +160,21 @@ for (const date of dates) {
   if (it.links.toSorted().join() !== en.links.toSorted().join()) {
     errors.push(`${date}: i link non coincidono fra le lingue`)
   }
+  if (it.pictures !== en.pictures) {
+    errors.push(`${date}: le immagini non coincidono fra le lingue`)
+  }
   if (it.reviewed !== en.reviewed) {
     errors.push(`${date}: reviewed diverso fra le lingue`)
   }
   for (const [lang, { titles }] of Object.entries({ it, en })) {
     index[lang] += `\n## ${date}\n\n${titles.map((t) => `- ${t}\n`).join('')}`
+  }
+}
+
+used.forEach(checkImage)
+if (existsSync(join(ROOT, 'img'))) {
+  for (const name of readdirSync(join(ROOT, 'img'))) {
+    if (!used.has(name)) errors.push(`img/${name}: nessun estratto la usa`)
   }
 }
 

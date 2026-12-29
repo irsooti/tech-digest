@@ -47,6 +47,21 @@ Che cosa è stato scritto sopra le righe.
 - Niente HTML: il sito non lo interpreta. Link solo `http` o `https`.
 - Mai post di account protetti: qui tutto è pubblico, cronologia e pull request comprese.
 
+## Le immagini
+
+Un'immagine è un paragrafo della discussione, prima delle note:
+
+```md
+![Che cosa si vede, per chi non la vede](../img/2026-01-31-0a1b2c3d-1600x900.webp)
+Didascalia, se serve. Fonte: [Nome](https://link-alla-fonte).
+```
+
+- Solo grafici, schermate di prodotti e immagini proprie. Niente schermate di post: si cita il testo, con il link. Niente persone che non vogliono comparire.
+- La descrizione è obbligatoria e tradotta nelle due lingue. La fonte (in inglese `Source:`) si può omettere solo se l'immagine è propria, e il suo link non conta come link a un post.
+- Il file sta in `img/`, uno solo per le due lingue. Il nome è la data dell'estratto, i primi 8 caratteri dello SHA-256 e le misure in pixel.
+- Solo WebP, fino a 1600x2400 e 1 MB, senza metadati EXIF o XMP.
+- Niente immagini fra i Bit. Un file che nessun estratto usa va cancellato.
+
 ## L'indice
 
 `index.md` elenca i giorni dal più recente, con i titoli delle discussioni (senza «Bit»). Non si scrive a mano: `node check.mjs` valida gli estratti e lo rigenera, `node check.mjs --check` controlla soltanto (lo fa anche ogni PR).
