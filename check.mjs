@@ -43,6 +43,14 @@ const withoutImages = (body) =>
     .filter((paragraph) => !IMAGE.test(paragraph))
     .join('\n\n')
 
+// In Markdown separa i paragrafi anche una riga di soli spazi o tab, con
+// qualunque fine riga: senza contarle, una nota passerebbe inosservata.
+const hasNote = (body) =>
+  body
+    .replace(/\r\n?/g, '\n')
+    .split(/\n(?:[ \t]*\n)+/)
+    .some((paragraph) => NOTE_LABEL.test(paragraph))
+
 // L'editoriale di Daniele, o null se non c'è.
 function readEditorial(sections, { lang, date, reviewed, fail }) {
   const found = sections.filter(isEditorial)
@@ -59,9 +67,7 @@ function readEditorial(sections, { lang, date, reviewed, fail }) {
   for (const { title, body } of found) {
     if (title !== name) fail(`«${title}» va scritto «${name}»`)
     if (!withoutImages(body).trim()) fail(`«${name}» è senza testo`)
-    if (body.split(/\n{2,}/).some((p) => NOTE_LABEL.test(p))) {
-      fail(`niente note in «${name}»`)
-    }
+    if (hasNote(body)) fail(`niente note in «${name}»`)
     pictures.push(...images(body, date, false, fail))
   }
   return {
