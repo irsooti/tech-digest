@@ -72,7 +72,7 @@ Un estratto può aprirsi con un breve editoriale di Daniele:
 Il commento di Daniele, anche con un [link](https://example.com).
 ```
 
-- Lo scrive e lo firma Daniele, mai un'AI. Un'AI può preparare la versione inglese, che Daniele rilegge prima di pubblicare. La firma è la stessa nelle due lingue e la mette il sito: nel file non c'è.
+- Lo scrive Daniele, mai un'AI. Un'AI può preparare la versione inglese, che Daniele rilegge prima di pubblicare. Di chi è il testo lo dice il sito: nel file non vanno né nome né firma.
 - È facoltativo, uno solo, sempre la prima sezione. Il titolo è esattamente `## Editoriale` (`## Editorial` in inglese): con maiuscole diverse, o con il nome dell'altra lingua, è un errore.
 - Deve esserci in entrambe le lingue e solo con `reviewed: true`.
 - Uno o più paragrafi, meglio se pochi. I link sono facoltativi, ma gli stessi nelle due lingue. Può avere [immagini](#le-immagini), con le stesse regole delle discussioni e nello stesso ordine nelle due lingue, ma non solo immagini: la didascalia non conta come testo. Niente note.
