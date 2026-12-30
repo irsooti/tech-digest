@@ -4,10 +4,9 @@ lang: it
 
 ## 2026-12-30
 
-- Una falla di glibc nata nel 1999 porta a root
+- Una falla di glibc nata nel 1999 porta a root senza password
 - Feste senza ferie per chi si occupa di sicurezza
 - Meno test, ma più utili, per gli agenti
-- Blood vuole fare a meno di LLVM
 - Chiunque può creare un linguaggio con l'AI?
 - I rifiuti dei modelli spingono verso le alternative?
 - T3 Code e la scadenza di Apple
