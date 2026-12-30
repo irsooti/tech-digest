@@ -192,9 +192,11 @@ function read(lang, date) {
   for (const href of hrefs) {
     if (!/^https?:\/\//.test(href)) fail(`link non ammesso: ${href}`)
   }
-  if (/<\/?[a-z!][^>]*>/i.test(source.replace(/`[^`]*`/g, ''))) {
-    fail('contiene HTML')
-  }
+  // Una sezione alla volta, come il sito: un apice inverso spaiato non deve
+  // accoppiarsi con quello di un'altra.
+  const hasHtml = (text) =>
+    /<\/?[a-z!][^>]*>/i.test(text.replace(/`[^`]*`/g, ''))
+  if ([before, ...parts].some(hasHtml)) fail('contiene HTML')
 
   return {
     titles: discussions.map(({ title }) => title),
