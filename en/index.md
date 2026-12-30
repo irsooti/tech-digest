@@ -4,8 +4,8 @@ lang: en
 
 ## 2026-12-30
 
-- A glibc flaw dating back to 1999 leads to root without password
 - No holiday break for people working in security
+- A glibc flaw dating back to 1999 leads to root without password
 - Fewer but more useful tests for agents
 - Can anyone create a language with AI?
 - Are model refusals pushing people towards alternatives?
