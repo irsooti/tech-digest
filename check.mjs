@@ -137,6 +137,117 @@ function checkImage(name) {
   if (data.length > MAX.bytes) fail('supera 1 MB')
 }
 
+// Il sito legge ogni sezione con marked e scarta l'HTML, anche lasciato aperto:
+// un commento senza fine porta via tutto il resto. Qui marked non c'è, quindi
+// la regola è un po' più severa: fuori dal codice niente tag chiusi da `>`,
+// niente `<!--`, `<?`, `<!x` e `<![`, e nessuna riga che comincia con un tag.
+const HTML = /<\/?[a-z!][^>]*>|<(?:\?|!--|![a-z[])/i
+// Anche dentro una citazione, un elenco o una casella da spuntare.
+const HTML_LINE =
+  /^(?:[\s>]|[-*+]\s|\d+[.)]\s|\[[ x]\]\s)*<\/?[a-z]/im
+
+function hasHtml(section) {
+  const text = section.replace(/\r\n?/g, '\n')
+  const [title] = text.split('\n', 1)
+  const body = withoutFences(text.slice(title.length))
+  return [title, ...body.split(/\n(?: *\n)+/)]
+    .map(withoutCode)
+    .some((paragraph) => HTML.test(paragraph) || HTML_LINE.test(paragraph))
+}
+
+// Per marked una riga con un tab non separa i paragrafi.
+const isBlank = (line = '') => /^ *$/.test(line)
+
+// Un recinto di codice, anche in un elenco o in una citazione.
+const FENCE =
+  /^((?:[\s>]|[-*+]\s|\d+[.)]\s|\[[ x]\]\s)*)(`{3,}(?!.*`)|~{3,})/i
+
+// Toglie i blocchi di codice. Al primo recinto dubbio si ferma e il resto è
+// testo: accoppiato male, nasconderebbe ciò che sta fra due blocchi.
+function withoutFences(text) {
+  const lines = text.split('\n')
+  const kept = []
+  for (let i = 0; i < lines.length; i++) {
+    const [, prefix, fence] = FENCE.exec(lines[i]) ?? []
+    if (!fence) {
+      kept.push(lines[i])
+      continue
+    }
+    const clear =
+      /^ {0,3}$/.test(prefix) ||
+      // Rientrato di più, dopo una riga di testo la continua.
+      (/^ +$/.test(prefix) && isBlank(lines[i - 1])) ||
+      // Una citazione attaccata a un elenco ne fa parte.
+      (prefix === '> ' &&
+        isBlank(lines.slice(0, i).findLast((line) => !line.startsWith('>'))))
+    const end = clear ? fenceEnd(lines, i + 1, prefix, fence) : -1
+    if (end < 0) return [...kept, ...lines.slice(i)].join('\n')
+    kept.push('')
+    i = end
+  }
+  return kept.join('\n')
+}
+
+// La riga che chiude il blocco, o -1 se manca, se è rientrata in un altro modo
+// o se prima finisce l'elenco o la citazione.
+function fenceEnd(lines, start, prefix, fence) {
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i]
+    if (!line.startsWith(prefix) && line.trim() !== prefix.trim()) return -1
+    const rest = line.slice(prefix.length)
+    if (/^\s*[`~]+\s*$/.test(rest) && rest.trim().startsWith(fence)) {
+      return rest.startsWith(fence) ? i : -1
+    }
+  }
+  return -1
+}
+
+// Righe che aprono un blocco: lì il codice in linea si interrompe.
+const BLOCK_LINE =
+  /^(?:\s|[#>|=~<]|```|[-*+]\s|\d+[.)]|([-*_])(?:\s*\1){2})/m
+// La riga di trattini sotto l'intestazione di una tabella.
+const TABLE_LINE = /^[\s>|:*+-]*-[\s|:-]*$/m
+// Un apice inverso che per marked sta in un link, in un attributo o dopo `~`.
+const LOST_BACKTICK =
+  /\]\((?:[^)]*|\S*)`|(?::\/\/|www\.)\S*`|<[a-z][^>]*=\s*(?:"[^"]*|'[^']*)`|~`/i
+
+const tildes = (text) => text.match(/~+/g) ?? []
+
+// Toglie il codice in linea. Se non è sicuro che marked accoppi gli apici
+// inversi allo stesso modo, lascia il paragrafo com'è: meglio un rifiuto di
+// troppo che un testo che sparisce dal sito.
+function withoutCode(paragraph) {
+  const codes = []
+  let text = ''
+  let last = 0
+  for (const { 0: match, 1: ticks, 2: code, index } of paragraph.matchAll(
+    /\\[\s\S]|(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|`+/g,
+  )) {
+    if (!ticks) continue
+    text += paragraph.slice(last, index)
+    codes.push({ code, before: text })
+    text += '`'
+    last = index + match.length
+  }
+  text += paragraph.slice(last)
+  // Fra `x <y` e un `>` più avanti, marked non riconosce il codice quando
+  // cerca dove finisce il grassetto.
+  const fakeTag =
+    /<(?! )[^<>]*`/.test(text) && /<(?! )[^<>]*`[^<>]*>/.test(paragraph)
+  const emphasis = ['*', '_'].filter((mark) => text.includes(mark))
+  const doubtful =
+    LOST_BACKTICK.test(text) ||
+    codes.some(
+      ({ code, before }) =>
+        (paragraph.includes('``') && /[\]*_~]/.test(code)) ||
+        tildes(code).some((run) => tildes(before).includes(run)) ||
+        (fakeTag && emphasis.some((mark) => code.includes(mark))) ||
+        (code.includes('\n') && BLOCK_LINE.test(paragraph)) ||
+        (code.includes('|') && TABLE_LINE.test(paragraph)),
+    )
+  return doubtful ? paragraph : text
+}
+
 function read(lang, date) {
   const file = `${lang}/${date}.md`
   const fail = (message) => errors.push(`${file}: ${message}`)
@@ -194,8 +305,6 @@ function read(lang, date) {
   }
   // Una sezione alla volta, come il sito: un apice inverso spaiato non deve
   // accoppiarsi con quello di un'altra.
-  const hasHtml = (text) =>
-    /<\/?[a-z!][^>]*>/i.test(text.replace(/`[^`]*`/g, ''))
   if ([before, ...parts].some(hasHtml)) fail('contiene HTML')
 
   return {
