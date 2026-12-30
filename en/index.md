@@ -2,6 +2,17 @@
 lang: en
 ---
 
+## 2026-12-30
+
+- A glibc flaw dating back to 1999 leads to root
+- No holiday break for people working in security
+- Fewer but more useful tests for agents
+- Blood wants to do without LLVM
+- Can anyone create a language with AI?
+- Are model refusals pushing people towards alternatives?
+- T3 Code and Apple's deadline
+- Does AI mostly reward those who are already experts?
+
 ## 2026-12-29
 
 - Anthropic apologizes for the check in Claude Desktop
