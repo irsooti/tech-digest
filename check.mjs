@@ -150,31 +150,54 @@ function hasHtml(section) {
   const text = section.replace(/\r\n?/g, '\n')
   const [title] = text.split('\n', 1)
   const body = withoutFences(text.slice(title.length))
-  return [title, ...body.split(/\n(?:[ \t]*\n)+/)]
+  return [title, ...body.split(/\n(?: *\n)+/)]
     .map(withoutCode)
     .some((paragraph) => HTML.test(paragraph) || HTML_LINE.test(paragraph))
 }
 
-// Toglie i blocchi di codice chiusi. Uno rientrato vale solo se lo è tutto:
-// altrimenti finisce con l'elenco che lo contiene, e il resto è testo.
+// Per marked una riga con un tab non separa i paragrafi.
+const isBlank = (line = '') => /^ *$/.test(line)
+
+// Un recinto di codice, anche in un elenco o in una citazione.
+const FENCE =
+  /^((?:[\s>]|[-*+]\s|\d+[.)]\s|\[[ x]\]\s)*)(`{3,}(?!.*`)|~{3,})/i
+
+// Toglie i blocchi di codice. Al primo recinto dubbio si ferma e il resto è
+// testo: accoppiato male, nasconderebbe ciò che sta fra due blocchi.
 function withoutFences(text) {
   const lines = text.split('\n')
   const kept = []
   for (let i = 0; i < lines.length; i++) {
-    const [, indent, fence] =
-      /^( *)(`{3,}(?!.*`)|~{3,})/.exec(lines[i]) ?? []
-    const end = fence ? fenceEnd(lines, i + 1, indent, fence) : -1
-    kept.push(end < 0 ? lines[i] : '')
-    if (end >= 0) i = end
+    const [, prefix, fence] = FENCE.exec(lines[i]) ?? []
+    if (!fence) {
+      kept.push(lines[i])
+      continue
+    }
+    const clear =
+      /^ {0,3}$/.test(prefix) ||
+      // Rientrato di più, dopo una riga di testo la continua.
+      (/^ +$/.test(prefix) && isBlank(lines[i - 1])) ||
+      // Una citazione attaccata a un elenco ne fa parte.
+      (prefix === '> ' &&
+        isBlank(lines.slice(0, i).findLast((line) => !line.startsWith('>'))))
+    const end = clear ? fenceEnd(lines, i + 1, prefix, fence) : -1
+    if (end < 0) return [...kept, ...lines.slice(i)].join('\n')
+    kept.push('')
+    i = end
   }
   return kept.join('\n')
 }
 
-function fenceEnd(lines, start, indent, fence) {
+// La riga che chiude il blocco, o -1 se manca, se è rientrata in un altro modo
+// o se prima finisce l'elenco o la citazione.
+function fenceEnd(lines, start, prefix, fence) {
   for (let i = start; i < lines.length; i++) {
-    if (lines[i].trim() && !lines[i].startsWith(indent)) return -1
-    const line = lines[i].slice(indent.length)
-    if (/^ {0,3}[`~]+ *$/.test(line) && line.trim().startsWith(fence)) return i
+    const line = lines[i]
+    if (!line.startsWith(prefix) && line.trim() !== prefix.trim()) return -1
+    const rest = line.slice(prefix.length)
+    if (/^\s*[`~]+\s*$/.test(rest) && rest.trim().startsWith(fence)) {
+      return rest.startsWith(fence) ? i : -1
+    }
   }
   return -1
 }
@@ -195,14 +218,18 @@ const tildes = (text) => text.match(/~+/g) ?? []
 // troppo che un testo che sparisce dal sito.
 function withoutCode(paragraph) {
   const codes = []
-  const text = paragraph.replace(
+  let text = ''
+  let last = 0
+  for (const { 0: match, 1: ticks, 2: code, index } of paragraph.matchAll(
     /\\[\s\S]|(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|`+/g,
-    (match, ticks, code) => {
-      if (!ticks) return match
-      codes.push(code)
-      return '`'
-    },
-  )
+  )) {
+    if (!ticks) continue
+    text += paragraph.slice(last, index)
+    codes.push({ code, before: text })
+    text += '`'
+    last = index + match.length
+  }
+  text += paragraph.slice(last)
   // Fra `x <y` e un `>` più avanti, marked non riconosce il codice quando
   // cerca dove finisce il grassetto.
   const fakeTag =
@@ -211,9 +238,9 @@ function withoutCode(paragraph) {
   const doubtful =
     LOST_BACKTICK.test(text) ||
     codes.some(
-      (code) =>
+      ({ code, before }) =>
         (paragraph.includes('``') && /[\]*_~]/.test(code)) ||
-        tildes(code).some((run) => tildes(text).includes(run)) ||
+        tildes(code).some((run) => tildes(before).includes(run)) ||
         (fakeTag && emphasis.some((mark) => code.includes(mark))) ||
         (code.includes('\n') && BLOCK_LINE.test(paragraph)) ||
         (code.includes('|') && TABLE_LINE.test(paragraph)),
