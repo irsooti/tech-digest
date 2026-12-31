@@ -2,6 +2,16 @@
 lang: en
 ---
 
+## 2026-12-31
+
+- Opus 5.6 and the changes nobody asked for
+- NIST advises against P-256 and Ed25519, starting now
+- Time to stop reviewing code line by line?
+- Ladybird comes to Windows
+- Does agent memory help or confuse?
+- AI in the office: DGX Station or Mac Studio?
+- Can AI-text detectors be trusted?
+
 ## 2026-12-30
 
 - No holiday break for people working in security

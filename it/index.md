@@ -2,6 +2,16 @@
 lang: it
 ---
 
+## 2026-12-31
+
+- Opus 5.6 e le modifiche che nessuno ha chiesto
+- Il NIST sconsiglia da subito P-256 ed Ed25519
+- Smettere di rivedere il codice riga per riga?
+- Ladybird arriva su Windows
+- La memoria degli agenti aiuta o confonde?
+- AI in ufficio: DGX Station o Mac Studio?
+- Ci si può fidare di chi riconosce i testi dell'AI?
+
 ## 2026-12-30
 
 - Feste senza ferie per chi si occupa di sicurezza
