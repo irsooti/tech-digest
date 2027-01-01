@@ -2,6 +2,17 @@
 lang: it
 ---
 
+## 2027-01-01
+
+- I titoli delle chat di Claude finivano a un fornitore esterno
+- Con gli agenti serve ancora la CI?
+- Opus 5.6, capace ma poco affidabile?
+- Grok 5 torna tra i modelli di punta
+- Un modello aperto da 2.660 miliardi di parametri, fatto in quattro
+- Una libreria standard che contiene tutto
+- Tutti creano giochi con l'AI, ma chi ci gioca?
+- Si può rimpiangere il mestiere di prima?
+
 ## 2026-12-31
 
 - Opus 5.6 e le modifiche che nessuno ha chiesto

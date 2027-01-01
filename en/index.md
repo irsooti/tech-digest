@@ -2,6 +2,17 @@
 lang: en
 ---
 
+## 2027-01-01
+
+- Claude chat titles were going to an outside vendor
+- Do we still need CI with agents?
+- Opus 5.6, capable but unreliable?
+- Grok 5 is back among the leading models
+- An open model with 2.66 trillion parameters, built by four people
+- A standard library that contains everything
+- Everyone is making games with AI, but who plays them?
+- Is it all right to miss the old craft?
+
 ## 2026-12-31
 
 - Opus 5.6 and the changes nobody asked for
