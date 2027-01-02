@@ -2,6 +2,17 @@
 lang: en
 ---
 
+## 2027-01-02
+
+- A key published by mistake exposes 75,868 accounts at 37signals
+- Reviewing decisions instead of code
+- Having one model check another
+- Do local models really save money?
+- How to avoid depending on a single AI vendor
+- Is caching a crutch?
+- AI in 2026, and models with ideas of their own
+- TRELLIS.3 and 3D models made with AI
+
 ## 2027-01-01
 
 - Claude chat titles were going to an outside vendor

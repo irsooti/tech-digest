@@ -2,6 +2,17 @@
 lang: it
 ---
 
+## 2027-01-02
+
+- Una chiave pubblicata per sbaglio espone 75.868 account di 37signals
+- Rivedere le decisioni invece del codice
+- Far controllare un modello da un altro
+- I modelli in locale fanno davvero risparmiare?
+- Come non dipendere da un solo fornitore di AI
+- La cache è una stampella?
+- Il 2026 dell'AI e i modelli che hanno idee proprie
+- TRELLIS.3 e i modelli 3D fatti con l'AI
+
 ## 2027-01-01
 
 - I titoli delle chat di Claude finivano a un fornitore esterno
