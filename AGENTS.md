@@ -21,5 +21,6 @@ The digest format is in the [README](README.md). After any change to a digest, r
 4. Never write who made the request, or why, in commits, pull requests, branches or files: it would stay public. "Correzione dell'estratto del YYYY-MM-DD" is enough.
 5. Remind Daniele that earlier versions stay in the history. Rewriting it is up to Daniele: don't do it on your own.
 6. If they don't want to appear again, add their profile to `private/non-compaiono.txt` and push it to `tech-digest-private`: only the profile, no name, date or reason. Never copy anything from `private/` into this repo.
+7. Check LinkedIn too: Daniele may have shared that digest there. For each digest you changed, run `git fetch https://github.com/irsooti/tech-digest-private.git main && git show FETCH_HEAD:linkedin/YYYY-MM-DD.json`. If the file exists, ask Daniele to check the post and its first comment, and to correct or delete them: changing the digest doesn't change LinkedIn. When `post` is an id, the post is at `https://www.linkedin.com/feed/update/<post>/`; otherwise Daniele has to look for it on their profile.
 
 A reply is due within one month. If it isn't clear whether to accept a request, or whether something can be published, ask Daniele instead of deciding.
